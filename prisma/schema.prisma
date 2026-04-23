@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Post {
+  id               String    @id @default(cuid())
+  ideaText         String
+  generatedContent String
+  postedAt         DateTime  @default(now())
+  xPostId          String?
+  impressions      Int       @default(0)
+  likes            Int       @default(0)
+  reposts          Int       @default(0)
+  replies          Int       @default(0)
+  aiAnalysis       String?
+  lastSyncedAt     DateTime?
+  createdAt        DateTime  @default(now())
+}
+
+model Competitor {
+  id             String               @id @default(cuid())
+  xHandle        String               @unique
+  displayName    String?
+  addedAt        DateTime             @default(now())
+  lastAnalyzedAt DateTime?
+  snapshots      CompetitorSnapshot[]
+}
+
+model CompetitorSnapshot {
+  id            String     @id @default(cuid())
+  competitorId  String
+  competitor    Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  capturedAt    DateTime   @default(now())
+  topPosts      String
+  bestHours     String
+  avgEngagement Float      @default(0)
+  aiSummary     String?
+}
+
+model StrategyLog {
+  id             String    @id @default(cuid())
+  date           DateTime  @default(now())
+  recommendation String
+  reasoning      String?
+  appliedAt      DateTime?
+}
